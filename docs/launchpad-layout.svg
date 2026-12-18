@@ -1,0 +1,330 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 916 1026" width="916" height="1026" font-family="Helvetica, Arial, sans-serif">
+<rect x="0" y="0" width="916" height="1026" rx="28" fill="#1b1b1d"/>
+<text x="458.0" y="62" text-anchor="middle" font-size="30" font-weight="bold" fill="#f2f2f2">Launchpad Mini MK3 · LP Mini MK3 Script</text>
+<circle cx="82.0" cy="152.0" r="38.0" fill="#3a3a3e" stroke="#888" stroke-width="3"/>
+<text x="82.0" y="152.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">▲</text>
+<text x="82.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Window</text>
+<text x="42.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">91</text>
+<circle cx="176.0" cy="152.0" r="38.0" fill="#3a3a3e" stroke="#888" stroke-width="3"/>
+<text x="176.0" y="152.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">▼</text>
+<text x="176.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Window</text>
+<text x="136.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">92</text>
+<circle cx="270.0" cy="152.0" r="38.0" fill="#3a3a3e" stroke="#888" stroke-width="3"/>
+<text x="270.0" y="152.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">◀</text>
+<text x="270.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Window</text>
+<text x="230.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">93</text>
+<circle cx="364.0" cy="152.0" r="38.0" fill="#3a3a3e" stroke="#888" stroke-width="3"/>
+<text x="364.0" y="152.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">▶</text>
+<text x="364.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Window</text>
+<text x="324.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">94</text>
+<circle cx="458.0" cy="152.0" r="38.0" fill="#1f6b2a" stroke="#888" stroke-width="3"/>
+<text x="458.0" y="152.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">PLAY</text>
+<text x="458.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Session</text>
+<text x="418.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">95</text>
+<circle cx="552.0" cy="152.0" r="38.0" fill="#4a4a50" stroke="#888" stroke-width="3"/>
+<text x="552.0" y="152.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">STOP</text>
+<text x="552.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Drums</text>
+<text x="512.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">96</text>
+<circle cx="646.0" cy="152.0" r="38.0" fill="#7a1f1f" stroke="#888" stroke-width="3"/>
+<text x="646.0" y="152.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">REC</text>
+<text x="646.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Keys</text>
+<text x="606.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">97</text>
+<circle cx="740.0" cy="152.0" r="38.0" fill="#0b5d73" stroke="#888" stroke-width="3"/>
+<text x="740.0" y="143.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">USER</text>
+<text x="740.0" y="161.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">ARR</text>
+<text x="740.0" y="182" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">User</text>
+<text x="700.0" y="120.0" font-size="11" fill="#fff" opacity="0.6">98</text>
+<circle cx="834.0" cy="152.0" r="38.0" fill="#26262a" stroke="#555" stroke-width="3"/>
+<text x="834.0" y="158.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#888">Logo</text>
+<rect x="40" y="204" width="84" height="84" rx="10" fill="#2e7d32" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="82.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="220" font-size="11" fill="#fff" opacity="0.6">81</text>
+<rect x="134" y="204" width="84" height="84" rx="10" fill="#1565c0" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="176.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="220" font-size="11" fill="#fff" opacity="0.6">82</text>
+<rect x="228" y="204" width="84" height="84" rx="10" fill="#f9a825" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="270.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="220" font-size="11" fill="#fff" opacity="0.6">83</text>
+<rect x="322" y="204" width="84" height="84" rx="10" fill="#00838f" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="364.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="220" font-size="11" fill="#fff" opacity="0.6">84</text>
+<rect x="416" y="204" width="84" height="84" rx="10" fill="#6a1b9a" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="458.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="220" font-size="11" fill="#fff" opacity="0.6">85</text>
+<rect x="510" y="204" width="84" height="84" rx="10" fill="#c62828" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="552.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="220" font-size="11" fill="#fff" opacity="0.6">86</text>
+<rect x="604" y="204" width="84" height="84" rx="10" fill="#ef6c00" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="646.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="220" font-size="11" fill="#fff" opacity="0.6">87</text>
+<rect x="698" y="204" width="84" height="84" rx="10" fill="#455a64" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="246.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="740.0" y="276" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="220" font-size="11" fill="#fff" opacity="0.6">88</text>
+<rect x="40" y="298" width="84" height="84" rx="10" fill="#2e7d32" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="82.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="314" font-size="11" fill="#fff" opacity="0.6">71</text>
+<rect x="134" y="298" width="84" height="84" rx="10" fill="#1565c0" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="176.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="314" font-size="11" fill="#fff" opacity="0.6">72</text>
+<rect x="228" y="298" width="84" height="84" rx="10" fill="#f9a825" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="270.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="314" font-size="11" fill="#fff" opacity="0.6">73</text>
+<rect x="322" y="298" width="84" height="84" rx="10" fill="#00838f" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="364.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="314" font-size="11" fill="#fff" opacity="0.6">74</text>
+<rect x="416" y="298" width="84" height="84" rx="10" fill="#6a1b9a" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="458.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="314" font-size="11" fill="#fff" opacity="0.6">75</text>
+<rect x="510" y="298" width="84" height="84" rx="10" fill="#c62828" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="552.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="314" font-size="11" fill="#fff" opacity="0.6">76</text>
+<rect x="604" y="298" width="84" height="84" rx="10" fill="#ef6c00" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="646.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="314" font-size="11" fill="#fff" opacity="0.6">77</text>
+<rect x="698" y="298" width="84" height="84" rx="10" fill="#455a64" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="340.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="740.0" y="370" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="314" font-size="11" fill="#fff" opacity="0.6">78</text>
+<rect x="40" y="392" width="84" height="84" rx="10" fill="#2e7d32" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="82.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="408" font-size="11" fill="#fff" opacity="0.6">61</text>
+<rect x="134" y="392" width="84" height="84" rx="10" fill="#1565c0" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="176.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="408" font-size="11" fill="#fff" opacity="0.6">62</text>
+<rect x="228" y="392" width="84" height="84" rx="10" fill="#f9a825" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="270.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="408" font-size="11" fill="#fff" opacity="0.6">63</text>
+<rect x="322" y="392" width="84" height="84" rx="10" fill="#00838f" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="364.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="408" font-size="11" fill="#fff" opacity="0.6">64</text>
+<rect x="416" y="392" width="84" height="84" rx="10" fill="#6a1b9a" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="458.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="408" font-size="11" fill="#fff" opacity="0.6">65</text>
+<rect x="510" y="392" width="84" height="84" rx="10" fill="#c62828" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="552.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="408" font-size="11" fill="#fff" opacity="0.6">66</text>
+<rect x="604" y="392" width="84" height="84" rx="10" fill="#ef6c00" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="646.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="408" font-size="11" fill="#fff" opacity="0.6">67</text>
+<rect x="698" y="392" width="84" height="84" rx="10" fill="#455a64" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="434.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="740.0" y="464" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="408" font-size="11" fill="#fff" opacity="0.6">68</text>
+<rect x="40" y="486" width="84" height="84" rx="10" fill="#2e7d32" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="82.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="502" font-size="11" fill="#fff" opacity="0.6">51</text>
+<rect x="134" y="486" width="84" height="84" rx="10" fill="#1565c0" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="176.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="502" font-size="11" fill="#fff" opacity="0.6">52</text>
+<rect x="228" y="486" width="84" height="84" rx="10" fill="#f9a825" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="270.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="502" font-size="11" fill="#fff" opacity="0.6">53</text>
+<rect x="322" y="486" width="84" height="84" rx="10" fill="#00838f" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="364.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="502" font-size="11" fill="#fff" opacity="0.6">54</text>
+<rect x="416" y="486" width="84" height="84" rx="10" fill="#6a1b9a" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="458.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="502" font-size="11" fill="#fff" opacity="0.6">55</text>
+<rect x="510" y="486" width="84" height="84" rx="10" fill="#c62828" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="552.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="502" font-size="11" fill="#fff" opacity="0.6">56</text>
+<rect x="604" y="486" width="84" height="84" rx="10" fill="#ef6c00" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="646.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="502" font-size="11" fill="#fff" opacity="0.6">57</text>
+<rect x="698" y="486" width="84" height="84" rx="10" fill="#455a64" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="528.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="740.0" y="558" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="502" font-size="11" fill="#fff" opacity="0.6">58</text>
+<rect x="40" y="580" width="84" height="84" rx="10" fill="#2e7d32" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="82.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="596" font-size="11" fill="#fff" opacity="0.6">41</text>
+<rect x="134" y="580" width="84" height="84" rx="10" fill="#1565c0" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="176.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="596" font-size="11" fill="#fff" opacity="0.6">42</text>
+<rect x="228" y="580" width="84" height="84" rx="10" fill="#f9a825" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="270.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="596" font-size="11" fill="#fff" opacity="0.6">43</text>
+<rect x="322" y="580" width="84" height="84" rx="10" fill="#00838f" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="364.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="596" font-size="11" fill="#fff" opacity="0.6">44</text>
+<rect x="416" y="580" width="84" height="84" rx="10" fill="#6a1b9a" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="458.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="596" font-size="11" fill="#fff" opacity="0.6">45</text>
+<rect x="510" y="580" width="84" height="84" rx="10" fill="#c62828" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="552.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="596" font-size="11" fill="#fff" opacity="0.6">46</text>
+<rect x="604" y="580" width="84" height="84" rx="10" fill="#ef6c00" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="646.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="596" font-size="11" fill="#fff" opacity="0.6">47</text>
+<rect x="698" y="580" width="84" height="84" rx="10" fill="#455a64" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="622.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="740.0" y="652" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="596" font-size="11" fill="#fff" opacity="0.6">48</text>
+<rect x="40" y="674" width="84" height="84" rx="10" fill="#2e7d32" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="82.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="690" font-size="11" fill="#fff" opacity="0.6">31</text>
+<rect x="134" y="674" width="84" height="84" rx="10" fill="#1565c0" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="176.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="690" font-size="11" fill="#fff" opacity="0.6">32</text>
+<rect x="228" y="674" width="84" height="84" rx="10" fill="#f9a825" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="270.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="690" font-size="11" fill="#fff" opacity="0.6">33</text>
+<rect x="322" y="674" width="84" height="84" rx="10" fill="#00838f" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="364.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="690" font-size="11" fill="#fff" opacity="0.6">34</text>
+<rect x="416" y="674" width="84" height="84" rx="10" fill="#6a1b9a" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="458.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="690" font-size="11" fill="#fff" opacity="0.6">35</text>
+<rect x="510" y="674" width="84" height="84" rx="10" fill="#c62828" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="552.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="690" font-size="11" fill="#fff" opacity="0.6">36</text>
+<rect x="604" y="674" width="84" height="84" rx="10" fill="#ef6c00" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="646.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="690" font-size="11" fill="#fff" opacity="0.6">37</text>
+<rect x="698" y="674" width="84" height="84" rx="10" fill="#455a64" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="716.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="740.0" y="746" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="690" font-size="11" fill="#fff" opacity="0.6">38</text>
+<rect x="40" y="768" width="84" height="84" rx="10" fill="#2e7d32" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="82.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="784" font-size="11" fill="#fff" opacity="0.6">21</text>
+<rect x="134" y="768" width="84" height="84" rx="10" fill="#1565c0" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="176.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="784" font-size="11" fill="#fff" opacity="0.6">22</text>
+<rect x="228" y="768" width="84" height="84" rx="10" fill="#f9a825" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="270.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="784" font-size="11" fill="#fff" opacity="0.6">23</text>
+<rect x="322" y="768" width="84" height="84" rx="10" fill="#00838f" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="364.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="784" font-size="11" fill="#fff" opacity="0.6">24</text>
+<rect x="416" y="768" width="84" height="84" rx="10" fill="#6a1b9a" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="458.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="784" font-size="11" fill="#fff" opacity="0.6">25</text>
+<rect x="510" y="768" width="84" height="84" rx="10" fill="#c62828" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="552.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="784" font-size="11" fill="#fff" opacity="0.6">26</text>
+<rect x="604" y="768" width="84" height="84" rx="10" fill="#ef6c00" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="646.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="784" font-size="11" fill="#fff" opacity="0.6">27</text>
+<rect x="698" y="768" width="84" height="84" rx="10" fill="#455a64" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="810.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Clip</text>
+<text x="740.0" y="840" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="784" font-size="11" fill="#fff" opacity="0.6">28</text>
+<rect x="40" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="82.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="82.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 1</text>
+<text x="48" y="878" font-size="11" fill="#fff" opacity="0.6">11</text>
+<rect x="134" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="176.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="176.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 2</text>
+<text x="142" y="878" font-size="11" fill="#fff" opacity="0.6">12</text>
+<rect x="228" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="270.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="270.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 3</text>
+<text x="236" y="878" font-size="11" fill="#fff" opacity="0.6">13</text>
+<rect x="322" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="364.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="364.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 4</text>
+<text x="330" y="878" font-size="11" fill="#fff" opacity="0.6">14</text>
+<rect x="416" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="458.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="458.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 5</text>
+<text x="424" y="878" font-size="11" fill="#fff" opacity="0.6">15</text>
+<rect x="510" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="552.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="552.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 6</text>
+<text x="518" y="878" font-size="11" fill="#fff" opacity="0.6">16</text>
+<rect x="604" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="646.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="646.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 7</text>
+<text x="612" y="878" font-size="11" fill="#fff" opacity="0.6">17</text>
+<rect x="698" y="862" width="84" height="84" rx="10" fill="#b34700" stroke="#000" stroke-width="3"/>
+<text x="740.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">MUTE</text>
+<text x="740.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Track 8</text>
+<text x="706" y="878" font-size="11" fill="#fff" opacity="0.6">18</text>
+<circle cx="834.0" cy="246.0" r="38.0" fill="#3b3b8f" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="243.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Scene</text>
+<text x="834.0" y="261.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">1</text>
+<text x="794.0" y="214.0" font-size="11" fill="#fff" opacity="0.6">89</text>
+<circle cx="834.0" cy="340.0" r="38.0" fill="#3b3b8f" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="337.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Scene</text>
+<text x="834.0" y="355.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">2</text>
+<text x="794.0" y="308.0" font-size="11" fill="#fff" opacity="0.6">79</text>
+<circle cx="834.0" cy="434.0" r="38.0" fill="#3b3b8f" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="431.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Scene</text>
+<text x="834.0" y="449.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">3</text>
+<text x="794.0" y="402.0" font-size="11" fill="#fff" opacity="0.6">69</text>
+<circle cx="834.0" cy="528.0" r="38.0" fill="#3b3b8f" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="525.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Scene</text>
+<text x="834.0" y="543.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">4</text>
+<text x="794.0" y="496.0" font-size="11" fill="#fff" opacity="0.6">59</text>
+<circle cx="834.0" cy="622.0" r="38.0" fill="#3b3b8f" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="619.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Scene</text>
+<text x="834.0" y="637.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">5</text>
+<text x="794.0" y="590.0" font-size="11" fill="#fff" opacity="0.6">49</text>
+<circle cx="834.0" cy="716.0" r="38.0" fill="#3b3b8f" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="713.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Scene</text>
+<text x="834.0" y="731.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">6</text>
+<text x="794.0" y="684.0" font-size="11" fill="#fff" opacity="0.6">39</text>
+<circle cx="834.0" cy="810.0" r="38.0" fill="#3b3b8f" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="807.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">Scene</text>
+<text x="834.0" y="825.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">7</text>
+<text x="794.0" y="778.0" font-size="11" fill="#fff" opacity="0.6">29</text>
+<circle cx="834.0" cy="904.0" r="38.0" fill="#a35200" stroke="#888" stroke-width="3"/>
+<text x="834.0" y="904.0" text-anchor="middle" font-size="16" font-weight="bold" fill="#fff">SHIFT</text>
+<text x="834.0" y="934" text-anchor="middle" font-size="12" fill="#fff" opacity="0.85">Stop Solo</text>
+<text x="794.0" y="872.0" font-size="11" fill="#fff" opacity="0.6">19</text>
+<rect x="34" y="198" width="754" height="660" rx="14" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="458.0" y="984" text-anchor="middle" font-size="17" fill="#cfcfcf">Dashed: 8×7 clip window (column = track, row = clip slot)</text>
+<text x="458.0" y="1008" text-anchor="middle" font-size="17" fill="#cfcfcf">Bottom row: track mute · small number: note/CC in Programmer mode</text>
+</svg>
