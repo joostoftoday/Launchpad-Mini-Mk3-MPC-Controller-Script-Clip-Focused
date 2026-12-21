@@ -2,8 +2,7 @@
 
 Controller script **LP Mini MK3 Script** (`launchpadMiniClips`) for the **Novation Launchpad
 Mini MK3** on Akai MPC (MPC SDK 1.0, MPC 3.11 or later). It turns the Launchpad into an 8×7 clip
-launcher with scenes, a track mute row, transport controls, view switching and a step
-sequencer mode.
+launcher with scenes, a track mute row, transport controls and view switching.
 
 ## Layout
 
@@ -48,30 +47,9 @@ A pad counts as **held** after 0.4 s. A tap triggers on **release**.
 - **PLAY (Session):** toggle play/stop.
 - **SHIFT + PLAY:** play from start.
 - **STOP (Drums):** stop; when already stopped, return to the start.
-- **SHIFT + STOP:** step mode on/off (see below).
 - **REC (Keys):** record on/off.
 - **Tap USER/ARR:** open the clip view; if it is already open, go to the main view.
 - **SHIFT + USER/ARR:** switch between the arrange view and the clip matrix.
-
-### Step mode (SHIFT + STOP)
-
-The MPC opens its Step Sequencer and the Launchpad mirrors it; SHIFT + STOP again returns to the
-clip matrix. The sequencer edits the selected track/clip, so select a clip first (hold its pad).
-
-- **Top two rows:** steps 1–8 and 9–16 in the colours the MPC shows, including the playhead.
-- **Tap a step:** set or clear the step (as on the MPC).
-- **Hold a step:** the MPC holds that step as if your finger were on it. Meanwhile rows 3–7 turn
-  into **8 faders for Q-Links 1–8** (5 levels each, bottom = 0 %, top = 100 %); press a pad to set
-  that Q-Link. The display shows the parameter and its value.
-- **Hold a step + ▲ ▼:** fine-tune the last Q-Link you set (±1).
-- **◀ ▶:** previous / next 16 steps.
-- **Rows 3–7** are off while no step is held. The mute row, scene buttons and transport work as
-  usual.
-
-Whether a Q-Link change applies only to the held step depends on the MPC's own Step Sequencer;
-the script does exactly what your hands would do on the MPC.
-
-On MPCs without step buttons (e.g. MPC One) the steps are read from and sent to the MPC's pads.
 
 ### SHIFT (bottom right, 19)
 
@@ -88,8 +66,6 @@ On MPCs without step buttons (e.g. MPC One) the steps are read from and sent to 
 - **Arrows:** lit only if the window can move in that direction; orange while SHIFT is held.
 - **PLAY** green = running · **REC** red = recording, blinking = armed.
 - **SHIFT:** dim orange, bright orange while held.
-- **STOP:** purple while step mode is on; ◀ ▶ are purple too.
-- **Q-Link faders (step held):** cyan up to the current value, the last used Q-Link in orange.
 - **USER/ARR:** dim cyan; bright while the clip or arrange view is open.
 
 ## Installation
