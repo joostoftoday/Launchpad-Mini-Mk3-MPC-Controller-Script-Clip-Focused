@@ -29,7 +29,11 @@
 --   Szenentasten   Szene starten; mit SHIFT: spielende Clips als neue Szene an dieser Stelle einfuegen
 --   Pfeile         Fenster um 1 verschieben; mit SHIFT um eine Bank
 --   Session (95)   Play/Stop umschalten; mit SHIFT: Play from Start
---   Drums (96)     Stop; im Stillstand: zurueck zum Anfang
+--   Drums (96)     Stop; im Stillstand: zurueck zum Anfang; mit SHIFT: Step-Modus an/aus
+--
+--   Step-Modus (SHIFT + STOP): obere 2 Reihen = Step 1-16 des MPC-Step-Sequencers (Lichter
+--   gespiegelt, antippen = Step setzen/loeschen); < > = vorherige/naechste 16 Steps; Reihen 3-7
+--   aus; Mute-Zeile, Szenen und Transport wie sonst
 --   Keys (97)      Aufnahme an/aus
 --   SHIFT (19)     antippen: alle Clips stoppen; gehalten: Shift (Taste "Stop Solo Mute")
 --   USER/ARR (98)  antippen: Clip-Ansicht; ist sie schon offen: Main-Ansicht
@@ -40,7 +44,7 @@
 ----------------------------------------- CONSTANTS -------------------------------------------
 
 local deviceName = "launchpadMiniClips"; -- muss dem Dateinamen entsprechen; auch Listener-ID
-local scriptRevision = "clips-11";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
+local scriptRevision = "clips-12";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
 local displayTitle = "LP Mini MK3 Script";  -- erste Zeile aller Display-Meldungen
 local midiPortIndex = 0;                 -- erste (einzige) output=-Zeile der .ini
 local controlChannel = 0;                -- MIDI-Kanal 1
@@ -63,6 +67,14 @@ local modeArrange = "Arrange";
 local modeClipMatrix = "Clip Matrix";
 local modeMain = "Main Mode";
 local modeGridView = "Grid View";        -- Clip-Editor fuer den gewaehlten Clip
+local modeStepSequencer = "Step Sequencer";
+
+-- Step-Modus: Step (1-16) -> MPC-Pad (1-16, 1 = unten links), wenn die MPC keine eigenen
+-- Step-Tasten hat (MPC One) und die Steps auf ihren Pads zeigt. Annahme: Steps laufen wie Text,
+-- Step 1 = Pad 13 (oben links). Auf dem Geraet pruefen.
+local stepToPad = { 13, 14, 15, 16, 9, 10, 11, 12, 5, 6, 7, 8, 1, 2, 3, 4 };
+local stepCount = 16;
+local stepLitFrom = 0.5;                 -- dunklere Step-Lichter gelten als leerer Step
 local popupCopyClipToArrangement = "Copy Clip To Arrangment";
 
 -- Launchpad-Mini-MK3-Sysex (Programmer's Reference Manual), ohne F0/F7
@@ -101,6 +113,8 @@ local colourOrange = { 127, 50, 0 };
 local colourDimOrange = { 25, 10, 0 };
 local colourCyan = { 0, 90, 127 };
 local colourDimCyan = { 0, 14, 20 };
+local colourPurple = { 70, 0, 127 };
+local colourStepEmpty = { 6, 6, 6 };
 
 ------------------------------------- SHARED VARIABLES ----------------------------------------
 
@@ -119,6 +133,9 @@ local trackListened = {};     -- Mute/Colour der sichtbaren Spuren
 local needsRebind = false;    -- Fenster oder Spuranzahl geaendert: Listener im Timer neu binden
 local pulsing = false;        -- beim letzten Zeichnen pulsierte etwas: jeden Tick neu zeichnen
 local heldPads = {};          -- Note -> { column, row, since, selected } fuer Clip- und Mute-Pads
+local stepMode = false;       -- Step-Modus aktiv (SHIFT + STOP)
+local stepSource = nil;       -- "buttons" (MPC mit Step-Tasten) oder "pads" (MPC One)
+local stepLights = {};        -- Step -> Launchpad-RGB, zuletzt gelesen
 local transportListened = {};
 
 ----------------------------------------- FUNCTIONS -------------------------------------------
@@ -140,6 +157,9 @@ local function resetState()
     needsRebind = false;
     pulsing = false;
     heldPads = {};
+    stepMode = false;
+    stepSource = nil;
+    stepLights = {};
 end
 
 -- Geraet ---------------------------------------------------------------------------------------
@@ -290,15 +310,26 @@ end
 
 local function paintTop()
     local arrowColour = shiftHeld and colourOrange or colourWhite;
-    setLed(ccUp, aperture.CanMoveUp.value and arrowColour or colourDim);
-    setLed(ccDown, aperture.CanMoveDown.value and arrowColour or colourDim);
-    setLed(ccLeft, aperture.CanMoveLeft.value and arrowColour or colourDim);
-    setLed(ccRight, aperture.CanMoveRight.value and arrowColour or colourDim);
+    if stepMode then
+        setLed(ccUp, colourOff);
+        setLed(ccDown, colourOff);
+        setLed(ccLeft, colourPurple);
+        setLed(ccRight, colourPurple);
+    else
+        setLed(ccUp, aperture.CanMoveUp.value and arrowColour or colourDim);
+        setLed(ccDown, aperture.CanMoveDown.value and arrowColour or colourDim);
+        setLed(ccLeft, aperture.CanMoveLeft.value and arrowColour or colourDim);
+        setLed(ccRight, aperture.CanMoveRight.value and arrowColour or colourDim);
+    end
 
     local playing = mpc.sequencer.Playing.value;
     local recordState = mpc.sequencer.RecordState.value;  -- 0 aus, 1 vorbereitet, 2 Aufnahme
     setLed(ccPlay, playing and colourGreen or colourDimGreen);
-    setLed(ccStop, playing and colourWhite or colourDim);
+    if stepMode then
+        setLed(ccStop, colourPurple);
+    else
+        setLed(ccStop, playing and colourWhite or colourDim);
+    end
     if recordState == 2 then
         setLed(ccRecord, colourRed);
     elseif recordState == 1 then
@@ -312,11 +343,31 @@ local function paintTop()
     setLed(ccArrange, (arrangeHeld or viewOpen) and colourCyan or colourDimCyan);
 end
 
+-- Step-Modus: Step-Licht (1-16) -> Launchpad-Position (Reihe 0: Step 1-8, Reihe 1: Step 9-16)
+local function stepAtCell(column, row)
+    if row > 1 then
+        return nil;
+    end
+    return row * gridSize + column + 1;
+end
+
+local function stepCellColour(column, row)
+    local step = stepAtCell(column, row);
+    if step == nil then
+        return colourOff;
+    end
+    return stepLights[step] or colourStepEmpty;
+end
+
 local function paintAll()
     pulsing = false;
     for column = 0, gridSize - 1 do
         for row = 0, clipRows - 1 do
-            setLed(cellToLed(column, row), clipColour(aperture.clipProperties[column][row]));
+            if stepMode then
+                setLed(cellToLed(column, row), stepCellColour(column, row));
+            else
+                setLed(cellToLed(column, row), clipColour(aperture.clipProperties[column][row]));
+            end
         end
         setLed(cellToLed(column, muteRow), muteColour(trackAt(column)));
     end
@@ -554,7 +605,102 @@ local function focusTrack(column)
     end
 end
 
+-- Step-Modus ----------------------------------------------------------------------------------
+
+-- "{ff0000}", "#ff0000", "ff0000" oder AARRGGBB -> 0xRRGGBB; nil, wenn nicht lesbar
+local function parseHexColour(text)
+    if type(text) ~= "string" then
+        return nil;
+    end
+    for hex in text:gmatch("%x+") do
+        if #hex == 6 or #hex == 8 then
+            return tonumber(hex:sub(-6), 16);
+        end
+    end
+    return nil;
+end
+
+-- Hat die MPC eigene Step-Tasten mit lesbaren Lichtern? Sonst (MPC One) zeigen die Pads die Steps.
+local function detectStepSource()
+    local ok, text = pcall(mpc.controlSurface.stepSequencer.LightRGBColour, 1);
+    if ok and parseHexColour(text) ~= nil then
+        return "buttons";
+    end
+    return "pads";
+end
+
+-- Licht von Step 1-16 lesen: RGB-Wert und Helligkeit, nil wenn nicht lesbar
+local function readStepLight(step)
+    if stepSource == "buttons" then
+        local buttons = mpc.controlSurface.stepSequencer;
+        return parseHexColour(buttons.LightRGBColour(step)), buttons.LightBrightness(step);
+    end
+    local pads = mpc.controlSurface.pads;
+    local virtualPad = pads.CurrentBank.value * 16 + stepToPad[step];  -- 1-128
+    return parseHexColour(pads.LightRGBColor(virtualPad)), pads.LightBrightness(virtualPad);
+end
+
+local function stepLightColour(rgb, level)
+    if rgb == nil or type(level) ~= "number" or level < stepLitFrom or rgb == 0 then
+        return colourStepEmpty;
+    end
+    local r, g, b = (rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF;
+    return { r / 2 * level, g / 2 * level, b / 2 * level };
+end
+
+-- Alle 16 Step-Lichter neu lesen; true, wenn sich etwas geaendert hat
+local function pollStepLights()
+    local changed = false;
+    for step = 1, stepCount do
+        local ok, rgb, level = pcall(readStepLight, step);
+        local colour = ok and stepLightColour(rgb, level) or colourStepEmpty;
+        local old = stepLights[step];
+        if old == nil or old[1] ~= colour[1] or old[2] ~= colour[2] or old[3] ~= colour[3] then
+            stepLights[step] = colour;
+            changed = true;
+        end
+    end
+    return changed;
+end
+
+local function tapStep(step)
+    if stepSource == "buttons" then
+        mpc.controlSurface.stepSequencer.Tap(step);
+    else
+        mpc.controlSurface.pads.Tap(stepToPad[step]);
+    end
+end
+
+local function setStepMode(on)
+    stepMode = on;
+    heldPads = {};
+    stepLights = {};
+    if on then
+        stepSource = detectStepSource();
+        mpc.engineMode.RequestModeChange(modeStepSequencer);
+        mpc.ui.ShowTUIFeedback(displayTitle, "Step mode");
+        print(deviceName .. ": step mode, step lights from " .. stepSource);
+        pollStepLights();
+    else
+        mpc.engineMode.RequestModeChange(modeClipMatrix);
+        mpc.ui.ShowTUIFeedback(displayTitle, "Clip mode");
+    end
+    dirty = true;
+end
+
+local function stepPage(direction)
+    if direction == "left" then
+        mpc.controlSurface.stepSeqPrev.Press();
+    elseif direction == "right" then
+        mpc.controlSurface.stepSeqNext.Press();
+    end
+end
+
 local function moveWindow(direction)
+    if stepMode then
+        stepPage(direction);
+        return;
+    end
     if shiftHeld then
         shiftUsed = true;
         if direction == "up" then aperture.BankUp(1);
@@ -580,6 +726,11 @@ local function playPressed()
 end
 
 local function stopPressed()
+    if shiftHeld then
+        shiftUsed = true;
+        setStepMode(not stepMode);
+        return;
+    end
     if mpc.sequencer.Playing.value then
         mpc.sequencer.Stop();
     else
@@ -668,7 +819,12 @@ function launchpadMiniClips.HandleMIDINoteOn(channel, note, velocity)
     if arrangeHeld then
         arrangeUsed = true;
     end
-    if row == muteRow and shiftHeld then
+    if stepMode and row ~= muteRow then
+        local step = stepAtCell(column, row);
+        if step ~= nil then
+            tapStep(step);
+        end
+    elseif row == muteRow and shiftHeld then
         focusTrack(column);
     elseif row == muteRow then
         -- Mute erst beim Loslassen; wer haelt, stoppt die Spur (siehe HandleTimer)
@@ -750,6 +906,9 @@ function launchpadMiniClips.HandleTimer()
         refreshTrackBindings();
     end
     if pulsing then
+        dirty = true;
+    end
+    if stepMode and pollStepLights() then
         dirty = true;
     end
     if dirty then
