@@ -32,8 +32,10 @@
 --   Drums (96)     Stop; im Stillstand: zurueck zum Anfang; mit SHIFT: Step-Modus an/aus
 --
 --   Step-Modus (SHIFT + STOP): obere 2 Reihen = Step 1-16 des MPC-Step-Sequencers (Lichter
---   gespiegelt, antippen = Step setzen/loeschen); < > = vorherige/naechste 16 Steps; Reihen 3-7
---   aus; Mute-Zeile, Szenen und Transport wie sonst
+--   gespiegelt, antippen = Step setzen/loeschen); < > = vorherige/naechste 16 Steps.
+--   Step halten: Reihen 3-7 werden 8 Fader fuer Q-Link 1-8 (5 Stufen), ^ v = zuletzt benutzten
+--   Q-Link fein verstellen; die MPC haelt dabei den Step gedrueckt (wie mit der Hand).
+--   Mute-Zeile, Szenen und Transport wie sonst
 --   Keys (97)      Aufnahme an/aus
 --   SHIFT (19)     antippen: alle Clips stoppen; gehalten: Shift (Taste "Stop Solo Mute")
 --   USER/ARR (98)  antippen: Clip-Ansicht; ist sie schon offen: Main-Ansicht
@@ -44,7 +46,7 @@
 ----------------------------------------- CONSTANTS -------------------------------------------
 
 local deviceName = "launchpadMiniClips"; -- muss dem Dateinamen entsprechen; auch Listener-ID
-local scriptRevision = "clips-12";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
+local scriptRevision = "clips-13";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
 local displayTitle = "LP Mini MK3 Script";  -- erste Zeile aller Display-Meldungen
 local midiPortIndex = 0;                 -- erste (einzige) output=-Zeile der .ini
 local controlChannel = 0;                -- MIDI-Kanal 1
@@ -75,6 +77,9 @@ local modeStepSequencer = "Step Sequencer";
 local stepToPad = { 13, 14, 15, 16, 9, 10, 11, 12, 5, 6, 7, 8, 1, 2, 3, 4 };
 local stepCount = 16;
 local stepLitFrom = 0.5;                 -- dunklere Step-Lichter gelten als leerer Step
+local faderColumns = 8;                  -- Q-Link 1-8
+local faderPositions = { 0, 32, 64, 96, 127 };  -- Stufe 1-5 (unten nach oben) -> Q-Link-Position
+local faderTopRow, faderBottomRow = 2, 6;   -- Reihen 3-7 des Launchpads
 local popupCopyClipToArrangement = "Copy Clip To Arrangment";
 
 -- Launchpad-Mini-MK3-Sysex (Programmer's Reference Manual), ohne F0/F7
@@ -136,6 +141,9 @@ local heldPads = {};          -- Note -> { column, row, since, selected } fuer C
 local stepMode = false;       -- Step-Modus aktiv (SHIFT + STOP)
 local stepSource = nil;       -- "buttons" (MPC mit Step-Tasten) oder "pads" (MPC One)
 local stepLights = {};        -- Step -> Launchpad-RGB, zuletzt gelesen
+local heldSteps = {};         -- Note -> Step, solange ein Step-Pad gehalten wird
+local qlinkPositions = {};    -- Q-Link-Index (0-7) -> Position 0-127, zuletzt gelesen
+local lastQlink = nil;        -- zuletzt per Fader verstellter Q-Link (0-7)
 local transportListened = {};
 
 ----------------------------------------- FUNCTIONS -------------------------------------------
@@ -160,6 +168,9 @@ local function resetState()
     stepMode = false;
     stepSource = nil;
     stepLights = {};
+    heldSteps = {};
+    qlinkPositions = {};
+    lastQlink = nil;
 end
 
 -- Geraet ---------------------------------------------------------------------------------------
@@ -311,8 +322,9 @@ end
 local function paintTop()
     local arrowColour = shiftHeld and colourOrange or colourWhite;
     if stepMode then
-        setLed(ccUp, colourOff);
-        setLed(ccDown, colourOff);
+        local nudge = (next(heldSteps) ~= nil and lastQlink ~= nil) and colourOrange or colourOff;
+        setLed(ccUp, nudge);
+        setLed(ccDown, nudge);
         setLed(ccLeft, colourPurple);
         setLed(ccRight, colourPurple);
     else
@@ -354,7 +366,19 @@ end
 local function stepCellColour(column, row)
     local step = stepAtCell(column, row);
     if step == nil then
-        return colourOff;
+        if not (next(heldSteps) ~= nil and row >= faderTopRow and row <= faderBottomRow) then
+            return colourOff;
+        end
+        local position = qlinkPositions[column];
+        if position == nil then
+            return colourOff;                        -- keine Q-Link-Position lesbar
+        end
+        local level = faderBottomRow - row + 1;      -- Stufe dieses Pads
+        local current = math.floor(position / 127 * 4 + 0.5) + 1;
+        if level <= current then
+            return column == lastQlink and colourOrange or colourCyan;
+        end
+        return colourDimCyan;
     end
     return stepLights[step] or colourStepEmpty;
 end
@@ -663,18 +687,92 @@ local function pollStepLights()
     return changed;
 end
 
-local function tapStep(step)
+-- Step-Pad gedrueckt / losgelassen: die MPC haelt den Step wie unter dem Finger. Was ein kurzer
+-- Druck bewirkt (Step setzen/loeschen) und was Halten + Q-Link bewirkt, entscheidet die MPC.
+local function pressStep(step)
     if stepSource == "buttons" then
-        mpc.controlSurface.stepSequencer.Tap(step);
+        mpc.controlSurface.stepSequencer.Press(step);
     else
-        mpc.controlSurface.pads.Tap(stepToPad[step]);
+        mpc.controlSurface.pads.Press(stepToPad[step], 1.0);
     end
+end
+
+local function releaseStep(step)
+    if stepSource == "buttons" then
+        mpc.controlSurface.stepSequencer.Release(step);
+    else
+        mpc.controlSurface.pads.Release(stepToPad[step]);
+    end
+end
+
+local function stepsHeld()
+    return next(heldSteps) ~= nil;
+end
+
+local function releaseAllSteps()
+    for _, step in pairs(heldSteps) do
+        pcall(releaseStep, step);
+    end
+    heldSteps = {};
+end
+
+-- Q-Links (0-basiert); nur so viele, wie die MPC hat, hoechstens 8
+local function qlinkAvailable(index)
+    local ok, count = pcall(mpc.controlSurface.qlinks.GetNumQLinks);
+    return ok and type(count) == "number" and index < count;
+end
+
+-- Positionen der Q-Links 1-8 lesen; true, wenn sich etwas geaendert hat
+local function pollQlinkPositions()
+    local changed = false;
+    for index = 0, faderColumns - 1 do
+        local position = nil;
+        if qlinkAvailable(index) then
+            local ok, value = pcall(mpc.controlSurface.qlinks[index].GetPosition);
+            if ok then position = value; end
+        end
+        if qlinkPositions[index] ~= position then
+            qlinkPositions[index] = position;
+            changed = true;
+        end
+    end
+    return changed;
+end
+
+local function showQlink(index)
+    local qlink = mpc.controlSurface.qlinks[index];
+    mpc.ui.ShowTUIFeedback(qlink.TargetName.value, qlink.ValueString.value);
+end
+
+-- Fader-Pad (Reihe 3-7) bei gehaltenem Step: Q-Link der Spalte auf die Stufe der Reihe setzen
+local function setFader(column, row)
+    if not qlinkAvailable(column) then
+        return;
+    end
+    local level = faderBottomRow - row + 1;          -- 1 (unten) bis 5 (oben)
+    mpc.controlSurface.qlinks[column].SetPosition(faderPositions[level]);
+    lastQlink = column;
+    showQlink(column);
+    pollQlinkPositions();
+end
+
+-- ^ v bei gehaltenem Step: zuletzt benutzten Q-Link fein verstellen
+local function nudgeQlink(delta)
+    if lastQlink == nil or not qlinkAvailable(lastQlink) then
+        return;
+    end
+    mpc.controlSurface.qlinks[lastQlink].Twist(delta, false);
+    showQlink(lastQlink);
+    pollQlinkPositions();
 end
 
 local function setStepMode(on)
     stepMode = on;
     heldPads = {};
     stepLights = {};
+    releaseAllSteps();
+    qlinkPositions = {};
+    lastQlink = nil;
     if on then
         stepSource = detectStepSource();
         mpc.engineMode.RequestModeChange(modeStepSequencer);
@@ -689,6 +787,11 @@ local function setStepMode(on)
 end
 
 local function stepPage(direction)
+    if stepsHeld() then
+        if direction == "up" then nudgeQlink(1);
+        elseif direction == "down" then nudgeQlink(-1); end
+        return;
+    end
     if direction == "left" then
         mpc.controlSurface.stepSeqPrev.Press();
     elseif direction == "right" then
@@ -822,7 +925,11 @@ function launchpadMiniClips.HandleMIDINoteOn(channel, note, velocity)
     if stepMode and row ~= muteRow then
         local step = stepAtCell(column, row);
         if step ~= nil then
-            tapStep(step);
+            heldSteps[note] = step;
+            pressStep(step);
+            pollQlinkPositions();
+        elseif stepsHeld() and row >= faderTopRow and row <= faderBottomRow then
+            setFader(column, row);
         end
     elseif row == muteRow and shiftHeld then
         focusTrack(column);
@@ -841,6 +948,13 @@ function launchpadMiniClips.HandleMIDINoteOn(channel, note, velocity)
 end
 
 function launchpadMiniClips.HandleMIDINoteOff(channel, note, velocity)
+    if channel == controlChannel and heldSteps[note] ~= nil then
+        local step = heldSteps[note];
+        heldSteps[note] = nil;
+        releaseStep(step);
+        dirty = true;
+        return;
+    end
     local held = heldPads[note];
     if channel ~= controlChannel or held == nil then
         return;
@@ -911,6 +1025,9 @@ function launchpadMiniClips.HandleTimer()
     if stepMode and pollStepLights() then
         dirty = true;
     end
+    if stepsHeld() and pollQlinkPositions() then
+        dirty = true;
+    end
     if dirty then
         dirty = false;
         paintAll();
@@ -954,6 +1071,7 @@ end
 function launchpadMiniClips.OnUnload()
     -- Umkehrung von OnLoad
     launchpadMiniClips.timer.Stop();
+    releaseAllSteps();                -- nie einen MPC-Step gedrueckt lassen
     stopListeningAll(trackListened);
     stopListeningAll(gridListened);
     stopListeningAll(transportListened);

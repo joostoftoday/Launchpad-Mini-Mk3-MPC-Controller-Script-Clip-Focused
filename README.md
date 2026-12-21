@@ -60,8 +60,16 @@ clip matrix. The sequencer edits the selected track/clip, so select a clip first
 
 - **Top two rows:** steps 1–8 and 9–16 in the colours the MPC shows, including the playhead.
 - **Tap a step:** set or clear the step (as on the MPC).
+- **Hold a step:** the MPC holds that step as if your finger were on it. Meanwhile rows 3–7 turn
+  into **8 faders for Q-Links 1–8** (5 levels each, bottom = 0 %, top = 100 %); press a pad to set
+  that Q-Link. The display shows the parameter and its value.
+- **Hold a step + ▲ ▼:** fine-tune the last Q-Link you set (±1).
 - **◀ ▶:** previous / next 16 steps.
-- **Rows 3–7:** off. The mute row, scene buttons and transport work as usual.
+- **Rows 3–7** are off while no step is held. The mute row, scene buttons and transport work as
+  usual.
+
+Whether a Q-Link change applies only to the held step depends on the MPC's own Step Sequencer;
+the script does exactly what your hands would do on the MPC.
 
 On MPCs without step buttons (e.g. MPC One) the steps are read from and sent to the MPC's pads.
 
@@ -81,6 +89,7 @@ On MPCs without step buttons (e.g. MPC One) the steps are read from and sent to 
 - **PLAY** green = running · **REC** red = recording, blinking = armed.
 - **SHIFT:** dim orange, bright orange while held.
 - **STOP:** purple while step mode is on; ◀ ▶ are purple too.
+- **Q-Link faders (step held):** cyan up to the current value, the last used Q-Link in orange.
 - **USER/ARR:** dim cyan; bright while the clip or arrange view is open.
 
 ## Installation
