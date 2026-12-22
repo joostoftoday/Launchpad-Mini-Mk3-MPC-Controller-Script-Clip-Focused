@@ -47,9 +47,22 @@ A pad counts as **held** after 0.4 s. A tap triggers on **release**.
 - **PLAY (Session):** toggle play/stop.
 - **SHIFT + PLAY:** play from start.
 - **STOP (Drums):** stop; when already stopped, return to the start.
+- **SHIFT + STOP (Drums):** pad mute mode on/off (see below).
 - **REC (Keys):** record on/off.
 - **Tap USER/ARR:** open the clip view; if it is already open, go to the main view.
 - **SHIFT + USER/ARR:** switch between the arrange view and the clip matrix.
+
+### Pad mute mode (SHIFT + DRUMS)
+
+For drum tracks: the clip window shrinks to **8×5** (rows 1–5) and rows 6–7 show the **pad
+mutes** of the focused drum track. SHIFT + DRUMS again returns to the normal 8×7 clip matrix.
+
+- **Row 7:** pads 1–8 · **Row 6:** pads 9–16 (current pad bank).
+- **Press a pad:** toggle that pad's mute. The MPC switches to its *Pad Mute* screen for this.
+- **LEDs:** the colours the MPC shows on its pads (unmuted pads lit, muted pads dark).
+- **Row 8** stays track mute; the scene buttons next to rows 6–7 do nothing.
+- If the focused track is not a drum track, rows 6–7 stay dark; focus a drum track (e.g.
+  SHIFT + mute pad) and the MPC switches to *Pad Mute* by itself.
 
 ### SHIFT (bottom right, 19)
 
@@ -66,6 +79,7 @@ A pad counts as **held** after 0.4 s. A tap triggers on **release**.
 - **Arrows:** lit only if the window can move in that direction; orange while SHIFT is held.
 - **PLAY** green = running · **REC** red = recording, blinking = armed.
 - **SHIFT:** dim orange, bright orange while held.
+- **STOP (Drums):** purple while pad mute mode is on.
 - **USER/ARR:** dim cyan; bright while the clip or arrange view is open.
 
 ## Installation

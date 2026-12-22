@@ -30,6 +30,9 @@
 --   Pfeile         Fenster um 1 verschieben; mit SHIFT um eine Bank
 --   Session (95)   Play/Stop umschalten; mit SHIFT: Play from Start
 --   Drums (96)     Stop; im Stillstand: zurueck zum Anfang
+--                  mit SHIFT: Pad-Mute-Modus an/aus. Dann Clips nur in Reihe 1-5, Reihe 6-7 =
+--                  Pad Mutes der fokussierten Drum-Spur (Reihe 7: Pad 1-8, Reihe 6: Pad 9-16),
+--                  die MPC wechselt dafuer in ihren Modus "Pad Mute"
 --   Keys (97)      Aufnahme an/aus
 --   SHIFT (19)     antippen: alle Clips stoppen; gehalten: Shift (Taste "Stop Solo Mute")
 --   USER/ARR (98)  antippen: Clip-Ansicht; ist sie schon offen: Main-Ansicht
@@ -40,13 +43,16 @@
 ----------------------------------------- CONSTANTS -------------------------------------------
 
 local deviceName = "launchpadMiniClips"; -- muss dem Dateinamen entsprechen; auch Listener-ID
-local scriptRevision = "clips-11";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
+local scriptRevision = "clips-12";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
 local displayTitle = "LP Mini MK3 Script";  -- erste Zeile aller Display-Meldungen
 local midiPortIndex = 0;                 -- erste (einzige) output=-Zeile der .ini
 local controlChannel = 0;                -- MIDI-Kanal 1
 
 local gridSize = 8;
-local clipRows = 7;                      -- obere 7 Zeilen: Clips
+local normalClipRows = 7;                -- obere 7 Zeilen: Clips
+local drumClipRows = 5;                  -- im Pad-Mute-Modus: obere 5 Zeilen Clips
+local clipRows = normalClipRows;
+local padUpperRow, padLowerRow = 5, 6;   -- Pad-Mute-Modus: Reihe 6 = Pad 9-16, Reihe 7 = Pad 1-8
 local muteRow = 7;                       -- unterste Zeile (Noten 11-18): Track Mute
 local firstGridNote = 11;                -- unten links; Note = 10 * (Zeile von unten + 1) + Spalte + 1
 local lastGridNote = 88;
@@ -63,6 +69,8 @@ local modeArrange = "Arrange";
 local modeClipMatrix = "Clip Matrix";
 local modeMain = "Main Mode";
 local modeGridView = "Grid View";        -- Clip-Editor fuer den gewaehlten Clip
+local modePadMute = "Pad Mute";          -- MPC-Modus: Pads schalten Pad Mutes
+local trackTypeDrum = "Drum";
 local popupCopyClipToArrangement = "Copy Clip To Arrangment";
 
 -- Launchpad-Mini-MK3-Sysex (Programmer's Reference Manual), ohne F0/F7
@@ -101,6 +109,7 @@ local colourOrange = { 127, 50, 0 };
 local colourDimOrange = { 25, 10, 0 };
 local colourCyan = { 0, 90, 127 };
 local colourDimCyan = { 0, 14, 20 };
+local colourPurple = { 70, 0, 127 };
 
 ------------------------------------- SHARED VARIABLES ----------------------------------------
 
@@ -119,6 +128,10 @@ local trackListened = {};     -- Mute/Colour der sichtbaren Spuren
 local needsRebind = false;    -- Fenster oder Spuranzahl geaendert: Listener im Timer neu binden
 local pulsing = false;        -- beim letzten Zeichnen pulsierte etwas: jeden Tick neu zeichnen
 local heldPads = {};          -- Note -> { column, row, since, selected } fuer Clip- und Mute-Pads
+local drumMode = false;       -- Pad-Mute-Modus (SHIFT + DRUMS)
+local heldDrumPads = {};      -- Note -> MPC-Pad (1-16), solange gedrueckt
+local padListened = {};       -- Listener des Pad-Mute-Modus
+local drumFocusChanged = false;
 local transportListened = {};
 
 ----------------------------------------- FUNCTIONS -------------------------------------------
@@ -140,6 +153,11 @@ local function resetState()
     needsRebind = false;
     pulsing = false;
     heldPads = {};
+    drumMode = false;
+    clipRows = normalClipRows;
+    heldDrumPads = {};
+    padListened = {};
+    drumFocusChanged = false;
 end
 
 -- Geraet ---------------------------------------------------------------------------------------
@@ -298,7 +316,11 @@ local function paintTop()
     local playing = mpc.sequencer.Playing.value;
     local recordState = mpc.sequencer.RecordState.value;  -- 0 aus, 1 vorbereitet, 2 Aufnahme
     setLed(ccPlay, playing and colourGreen or colourDimGreen);
-    setLed(ccStop, playing and colourWhite or colourDim);
+    if drumMode then
+        setLed(ccStop, colourPurple);
+    else
+        setLed(ccStop, playing and colourWhite or colourDim);
+    end
     if recordState == 2 then
         setLed(ccRecord, colourRed);
     elseif recordState == 1 then
@@ -312,16 +334,55 @@ local function paintTop()
     setLed(ccArrange, (arrangeHeld or viewOpen) and colourCyan or colourDimCyan);
 end
 
+-- Pad-Mute-Modus ------------------------------------------------------------------------------
+
+local function isDrumFocus()
+    return mpc.tracks.currentTrack.Type.value == trackTypeDrum;
+end
+
+-- MPC-Pad 1-16 (aktuelle Bank) fuer eine Launchpad-Position im Pad-Mute-Modus, sonst nil
+local function drumPadAt(column, row)
+    if not drumMode then
+        return nil;
+    end
+    if row == padUpperRow then
+        return 9 + column;
+    elseif row == padLowerRow then
+        return 1 + column;
+    end
+    return nil;
+end
+
+-- Das Launchpad zeigt die Farbe, die die MPC auf dem Pad zeigt (im Modus "Pad Mute": stumm/an)
+local function drumPadColour(pad)
+    if not isDrumFocus() then
+        return colourOff;
+    end
+    local argb = mpc.controlSurface.pads[pad - 1].Colour.value;
+    if (math.tointeger(argb) or 0) & 0xFFFFFF == 0 then
+        return colourOff;
+    end
+    return mpcColourToRgb(argb, 1);
+end
+
 local function paintAll()
     pulsing = false;
     for column = 0, gridSize - 1 do
         for row = 0, clipRows - 1 do
             setLed(cellToLed(column, row), clipColour(aperture.clipProperties[column][row]));
         end
+        if drumMode then
+            setLed(cellToLed(column, padUpperRow), drumPadColour(9 + column));
+            setLed(cellToLed(column, padLowerRow), drumPadColour(1 + column));
+        end
         setLed(cellToLed(column, muteRow), muteColour(trackAt(column)));
     end
-    for row = 0, clipRows - 1 do
-        setLed(sceneCCs[row + 1], sceneColour(aperture.sceneProperties[row]));
+    for row = 0, #sceneCCs - 1 do
+        if row < clipRows then
+            setLed(sceneCCs[row + 1], sceneColour(aperture.sceneProperties[row]));
+        else
+            setLed(sceneCCs[row + 1], colourOff);
+        end
     end
     paintTop();
     flushLeds();
@@ -415,6 +476,40 @@ local function refreshTransportBindings()
     listenTo(mpc.sequencer.RecordState, transportListened);
     listenTo(mpc.engineMode.CurrentMode, transportListened);  -- LED der ARR-Taste
     dirty = true;
+end
+
+local function onDrumFocusChanged()
+    drumFocusChanged = true;
+    dirty = true;
+end
+
+-- Pad-Mute-Modus: Pad-Farben und Spurtyp der fokussierten Spur beobachten (keine Abfrage im Timer)
+local function refreshDrumBindings()
+    stopListeningAll(padListened);
+    padListened = {};
+    if not drumMode then
+        return;
+    end
+    for index = 0, 15 do
+        listenTo(mpc.controlSurface.pads[index].Colour, padListened);
+    end
+    mpc.tracks.currentTrack.Type:listen(onDrumFocusChanged, deviceName);
+    padListened[#padListened + 1] = mpc.tracks.currentTrack.Type;
+    dirty = true;
+end
+
+local function releaseDrumPads()
+    for _, pad in pairs(heldDrumPads) do
+        pcall(mpc.controlSurface.pads.Release, pad);
+    end
+    heldDrumPads = {};
+end
+
+-- Fokus auf eine Drum-Spur: die MPC in ihren Modus "Pad Mute" bringen, damit Pads Mutes schalten
+local function enterPadMuteScreen()
+    if isDrumFocus() and mpc.engineMode.CurrentMode.value ~= modePadMute then
+        mpc.engineMode.RequestModeChange(modePadMute);
+    end
 end
 
 -- Aktionen -------------------------------------------------------------------------------------
@@ -579,7 +674,32 @@ local function playPressed()
     end
 end
 
+local function toggleDrumMode()
+    drumMode = not drumMode;
+    clipRows = drumMode and drumClipRows or normalClipRows;
+    heldPads = {};
+    releaseDrumPads();
+    aperture.SetRows(clipRows);
+    refreshGridBindings();
+    refreshDrumBindings();
+    if drumMode then
+        enterPadMuteScreen();
+        mpc.ui.ShowTUIFeedback(displayTitle, isDrumFocus() and "Pad mutes" or "Pad mutes (select a drum track)");
+    else
+        if mpc.engineMode.CurrentMode.value == modePadMute then
+            mpc.engineMode.RequestModeChange(modeClipMatrix);
+        end
+        mpc.ui.ShowTUIFeedback(displayTitle, "Clip matrix 8x7");
+    end
+    dirty = true;
+end
+
 local function stopPressed()
+    if shiftHeld then
+        shiftUsed = true;
+        toggleDrumMode();
+        return;
+    end
     if mpc.sequencer.Playing.value then
         mpc.sequencer.Stop();
     else
@@ -616,6 +736,9 @@ local function captureScene(row)
 end
 
 local function scenePressed(row)
+    if row >= clipRows then
+        return;                        -- neben den Pad-Mute-Reihen: ohne Funktion
+    end
     if shiftHeld then
         shiftUsed = true;
         captureScene(row);
@@ -668,6 +791,14 @@ function launchpadMiniClips.HandleMIDINoteOn(channel, note, velocity)
     if arrangeHeld then
         arrangeUsed = true;
     end
+    local pad = drumPadAt(column, row);
+    if pad ~= nil then
+        if isDrumFocus() then
+            heldDrumPads[note] = pad;
+            mpc.controlSurface.pads.Press(pad, 1.0);   -- im Modus "Pad Mute": Mute umschalten
+        end
+        return;
+    end
     if row == muteRow and shiftHeld then
         focusTrack(column);
     elseif row == muteRow then
@@ -685,6 +816,12 @@ function launchpadMiniClips.HandleMIDINoteOn(channel, note, velocity)
 end
 
 function launchpadMiniClips.HandleMIDINoteOff(channel, note, velocity)
+    if channel == controlChannel and heldDrumPads[note] ~= nil then
+        local pad = heldDrumPads[note];
+        heldDrumPads[note] = nil;
+        mpc.controlSurface.pads.Release(pad);
+        return;
+    end
     local held = heldPads[note];
     if channel ~= controlChannel or held == nil then
         return;
@@ -745,6 +882,12 @@ function launchpadMiniClips.HandleTimer()
             end
         end
     end
+    if drumFocusChanged then
+        drumFocusChanged = false;
+        if drumMode then
+            enterPadMuteScreen();
+        end
+    end
     if needsRebind then
         needsRebind = false;
         refreshTrackBindings();
@@ -795,6 +938,9 @@ end
 function launchpadMiniClips.OnUnload()
     -- Umkehrung von OnLoad
     launchpadMiniClips.timer.Stop();
+    releaseDrumPads();
+    stopListeningAll(padListened);
+    padListened = {};
     stopListeningAll(trackListened);
     stopListeningAll(gridListened);
     stopListeningAll(transportListened);
