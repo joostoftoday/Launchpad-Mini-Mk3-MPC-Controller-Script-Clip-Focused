@@ -31,7 +31,7 @@
 --   Session (95)   Play/Stop umschalten; mit SHIFT: Play from Start
 --   Drums (96)     Stop; im Stillstand: zurueck zum Anfang
 --                  mit SHIFT: Pad-Mute-Modus an/aus. Dann Clips nur in Reihe 1-5, Reihe 6-7 =
---                  Pad Mutes der fokussierten Drum-Spur (Reihe 7: Pad 1-8, Reihe 6: Pad 9-16),
+--                  Pad Mutes der fokussierten Drum-Spur (Reihe 6: Pad 1-8, Reihe 7: Pad 9-16),
 --                  die MPC wechselt dafuer in ihren Modus "Pad Mute"
 --   Keys (97)      Aufnahme an/aus
 --   SHIFT (19)     antippen: alle Clips stoppen; gehalten: Shift (Taste "Stop Solo Mute")
@@ -43,7 +43,7 @@
 ----------------------------------------- CONSTANTS -------------------------------------------
 
 local deviceName = "launchpadMiniClips"; -- muss dem Dateinamen entsprechen; auch Listener-ID
-local scriptRevision = "clips-12";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
+local scriptRevision = "clips-13";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
 local displayTitle = "LP Mini MK3 Script";  -- erste Zeile aller Display-Meldungen
 local midiPortIndex = 0;                 -- erste (einzige) output=-Zeile der .ini
 local controlChannel = 0;                -- MIDI-Kanal 1
@@ -52,7 +52,7 @@ local gridSize = 8;
 local normalClipRows = 7;                -- obere 7 Zeilen: Clips
 local drumClipRows = 5;                  -- im Pad-Mute-Modus: obere 5 Zeilen Clips
 local clipRows = normalClipRows;
-local padUpperRow, padLowerRow = 5, 6;   -- Pad-Mute-Modus: Reihe 6 = Pad 9-16, Reihe 7 = Pad 1-8
+local padUpperRow, padLowerRow = 5, 6;   -- Pad-Mute-Modus: Reihe 6 = Pad 1-8, Reihe 7 = Pad 9-16
 local muteRow = 7;                       -- unterste Zeile (Noten 11-18): Track Mute
 local firstGridNote = 11;                -- unten links; Note = 10 * (Zeile von unten + 1) + Spalte + 1
 local lastGridNote = 88;
@@ -346,9 +346,9 @@ local function drumPadAt(column, row)
         return nil;
     end
     if row == padUpperRow then
-        return 9 + column;
-    elseif row == padLowerRow then
         return 1 + column;
+    elseif row == padLowerRow then
+        return 9 + column;
     end
     return nil;
 end
@@ -372,8 +372,8 @@ local function paintAll()
             setLed(cellToLed(column, row), clipColour(aperture.clipProperties[column][row]));
         end
         if drumMode then
-            setLed(cellToLed(column, padUpperRow), drumPadColour(9 + column));
-            setLed(cellToLed(column, padLowerRow), drumPadColour(1 + column));
+            setLed(cellToLed(column, padUpperRow), drumPadColour(1 + column));
+            setLed(cellToLed(column, padLowerRow), drumPadColour(9 + column));
         end
         setLed(cellToLed(column, muteRow), muteColour(trackAt(column)));
     end

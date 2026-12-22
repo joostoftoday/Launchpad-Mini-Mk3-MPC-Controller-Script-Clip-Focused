@@ -57,7 +57,7 @@ A pad counts as **held** after 0.4 s. A tap triggers on **release**.
 For drum tracks: the clip window shrinks to **8×5** (rows 1–5) and rows 6–7 show the **pad
 mutes** of the focused drum track. SHIFT + DRUMS again returns to the normal 8×7 clip matrix.
 
-- **Row 7:** pads 1–8 · **Row 6:** pads 9–16 (current pad bank).
+- **Row 6:** pads 1–8 · **Row 7:** pads 9–16 (current pad bank).
 - **Press a pad:** toggle that pad's mute. The MPC switches to its *Pad Mute* screen for this.
 - **LEDs:** the colours the MPC shows on its pads (unmuted pads lit, muted pads dark).
 - **Row 8** stays track mute; the scene buttons next to rows 6–7 do nothing.
