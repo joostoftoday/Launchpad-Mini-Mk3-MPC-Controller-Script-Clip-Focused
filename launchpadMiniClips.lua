@@ -5,6 +5,10 @@
 -- Geschrieben gegen das MPC SDK 1.0 (Scripting-Interface 1.0, MPC 3.11):
 -- docs/reference/mpc-sdk/midi-controller-scripts/docs/api-reference.md
 --
+-- Performance (MPC One): LEDs aendern sich nur, wenn die MPC eine Aenderung meldet, und dann nur
+-- der betroffene Teil. Pulsieren und Blinken macht das Launchpad selbst (Palettenfarben), der
+-- Timer laeuft nur, solange etwas ansteht. Einrichtung 1 s nach dem Laden.
+--
 -- Launchpad im Programmer-Modus (LED-Index = Note-/CC-Nummer):
 --
 --   [91 ^] [92 v] [93 <] [94 >] [95 Session] [96 Drums] [97 Keys] [98 User = USER/ARR]   (Logo: keine Taste)
@@ -43,7 +47,7 @@
 ----------------------------------------- CONSTANTS -------------------------------------------
 
 local deviceName = "launchpadMiniClips"; -- muss dem Dateinamen entsprechen; auch Listener-ID
-local scriptRevision = "clips-13";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
+local scriptRevision = "clips-14";        -- bei jeder Aenderung hochzaehlen (erscheint beim Laden)
 local displayTitle = "LP Mini MK3 Script";  -- erste Zeile aller Display-Meldungen
 local midiPortIndex = 0;                 -- erste (einzige) output=-Zeile der .ini
 local controlChannel = 0;                -- MIDI-Kanal 1
@@ -81,11 +85,10 @@ local cmdFeedback = 0x0A;
 local cmdMode = 0x0E;                    -- 0 = Live, 1 = Programmer
 local maxSpecsPerMessage = 81;
 
+-- Der Timer laeuft nur, solange etwas ansteht (Aenderung zeichnen, Pad gehalten, Start).
 local timerIntervalMs = 50;
-local blinkTicks = 5;                    -- 2 Hz
-local pulseTicks = 20;                   -- spielende Clips pulsieren mit 1 s Periode
 local holdTicks = 8;                     -- ab 400 ms gilt ein Pad als gehalten
-local refreshTicks = 40;                 -- alle 2 s alle LEDs neu senden
+local settleMs = 1000;                   -- nach dem Laden warten, bis Ports und Projekt bereit sind
 
 -- Clip-Zustaende (api-reference.md, "Clip state values")
 local stateEmpty = 1;
@@ -111,14 +114,39 @@ local colourCyan = { 0, 90, 127 };
 local colourDimCyan = { 0, 14, 20 };
 local colourPurple = { 70, 0, 127 };
 
+-- Launchpad-Farbpalette 1-63 (0 = aus) als RGB 0-127, fuer Pulsieren/Blinken durch das Launchpad
+-- selbst (das geht nur mit Palettenfarben). Werte aus dem Farbdiagramm des Programmer's Reference
+-- Manual (Ardour, libs/surfaces/launchpad_x/lpx.cc), auf volle Saettigung umgerechnet.
+local palette = {
+    { 66, 66, 66 }, { 100, 100, 100 }, { 127, 127, 127 }, { 127, 66, 66 },  -- 1-4
+    { 127, 0, 0 }, { 100, 0, 0 }, { 66, 0, 0 }, { 127, 117, 93 },  -- 5-8
+    { 127, 66, 0 }, { 100, 35, 0 }, { 66, 17, 0 }, { 127, 113, 51 },  -- 9-12
+    { 127, 127, 0 }, { 100, 100, 0 }, { 66, 66, 0 }, { 100, 127, 51 },  -- 13-16
+    { 78, 127, 0 }, { 51, 100, 0 }, { 26, 66, 0 }, { 78, 127, 66 },  -- 17-20
+    { 0, 127, 0 }, { 0, 100, 0 }, { 0, 66, 0 }, { 78, 127, 78 },  -- 21-24
+    { 0, 127, 35 }, { 0, 100, 17 }, { 0, 66, 8 }, { 78, 127, 86 },  -- 25-28
+    { 0, 127, 86 }, { 0, 100, 51 }, { 0, 66, 26 }, { 78, 127, 117 },  -- 29-32
+    { 0, 127, 109 }, { 0, 100, 78 }, { 0, 66, 43 }, { 78, 117, 127 },  -- 33-36
+    { 0, 113, 127 }, { 0, 82, 100 }, { 0, 51, 66 }, { 78, 100, 127 },  -- 37-40
+    { 0, 82, 127 }, { 0, 51, 100 }, { 0, 26, 66 }, { 51, 35, 127 },  -- 41-44
+    { 0, 0, 127 }, { 0, 0, 100 }, { 0, 0, 66 }, { 86, 66, 127 },  -- 45-48
+    { 51, 0, 127 }, { 26, 0, 100 }, { 17, 0, 66 }, { 127, 66, 127 },  -- 49-52
+    { 127, 0, 127 }, { 100, 0, 100 }, { 66, 0, 66 }, { 127, 66, 93 },  -- 53-56
+    { 127, 0, 78 }, { 100, 0, 51 }, { 66, 0, 35 }, { 127, 17, 0 },  -- 57-60
+    { 109, 66, 0 }, { 100, 78, 0 }, { 51, 51, 0 },  -- 61-63
+};
+
 ------------------------------------- SHARED VARIABLES ----------------------------------------
 
 local aperture = nil;
 local ledCache = {};          -- LED-Index -> "r,g,b" zuletzt gesendet
 local pendingSpecs = {};
 local ticks = 0;
-local blinkOn = false;
-local dirty = true;
+local dirty = true;           -- alles neu zeichnen
+local pendingParts = {};      -- Schluessel -> Zeichenfunktion: nur diese Teile neu zeichnen
+local timerRunning = false;
+local ready = false;          -- Einrichtung nach settleMs erledigt
+local paletteCache = {};      -- "r,g,b" -> naechste Palettenfarbe
 local shiftHeld = false;
 local arrangeHeld = false;   -- ARR-Taste (98) gehalten
 local arrangeUsed = false;   -- ARR wurde als Modifier benutzt: beim Loslassen kein Ansichtswechsel
@@ -126,7 +154,6 @@ local shiftUsed = false;      -- SHIFT (19) wurde als Shift benutzt: beim Loslas
 local gridListened = {};      -- Properties, auf die das Fenster gerade hoert
 local trackListened = {};     -- Mute/Colour der sichtbaren Spuren
 local needsRebind = false;    -- Fenster oder Spuranzahl geaendert: Listener im Timer neu binden
-local pulsing = false;        -- beim letzten Zeichnen pulsierte etwas: jeden Tick neu zeichnen
 local heldPads = {};          -- Note -> { column, row, since, selected } fuer Clip- und Mute-Pads
 local drumMode = false;       -- Pad-Mute-Modus (SHIFT + DRUMS)
 local heldDrumPads = {};      -- Note -> MPC-Pad (1-16), solange gedrueckt
@@ -141,8 +168,10 @@ local function resetState()
     ledCache = {};
     pendingSpecs = {};
     ticks = 0;
-    blinkOn = false;
     dirty = true;
+    pendingParts = {};
+    timerRunning = false;
+    ready = false;
     shiftHeld = false;
     shiftUsed = false;
     arrangeHeld = false;
@@ -151,7 +180,6 @@ local function resetState()
     trackListened = {};
     transportListened = {};
     needsRebind = false;
-    pulsing = false;
     heldPads = {};
     drumMode = false;
     clipRows = normalClipRows;
@@ -178,14 +206,39 @@ local function clamp7(v)
     return v;
 end
 
-local function setLed(index, rgb)
-    local r, g, b = clamp7(rgb[1]), clamp7(rgb[2]), clamp7(rgb[3]);
-    local key = r .. "," .. g .. "," .. b;
-    if ledCache[index] == key then
+-- colour: { r, g, b } (fest), oder { pulse = Palette } / { flash = { A, B } } (macht das Launchpad)
+local function setLed(index, colour)
+    local spec;
+    if colour.pulse ~= nil then
+        spec = string.char(2, index, colour.pulse);
+    elseif colour.flash ~= nil then
+        spec = string.char(1, index, colour.flash[2], colour.flash[1]);
+    else
+        spec = string.char(3, index, clamp7(colour[1]), clamp7(colour[2]), clamp7(colour[3]));
+    end
+    local before = ledCache[index];
+    if before == spec then
         return;
     end
-    ledCache[index] = key;
-    pendingSpecs[#pendingSpecs + 1] = string.char(3, index, r, g, b);
+    ledCache[index] = spec;
+    if before ~= nil and before:byte(1) ~= 3 and spec:byte(1) == 3 then
+        -- Pulsieren/Blinken sicher beenden, bevor die feste Farbe kommt
+        pendingSpecs[#pendingSpecs + 1] = string.char(0, index, 0);
+    end
+    pendingSpecs[#pendingSpecs + 1] = spec;
+end
+
+-- Timer nur bei Bedarf: Start setzt das Intervall zurueck, darum nur, wenn er nicht laeuft
+local function wake()
+    if not timerRunning then
+        timerRunning = true;
+        launchpadMiniClips.timer.Start(timerIntervalMs);
+    end
+end
+
+local function requestRepaint()
+    dirty = true;
+    wake();
 end
 
 -- Gesammelte LED-Specs senden: Kopf + bis zu 81 Specs je Sysex-Nachricht
@@ -231,20 +284,33 @@ local function mpcColourToRgb(argb, scale)
     return { r / 2 * scale, g / 2 * scale, b / 2 * scale };
 end
 
-local function blink(onColour, offColour)
-    if blinkOn then
-        return onColour;
+-- Naechste Palettenfarbe (0 = aus) zu einer RGB-Farbe, zwischengespeichert
+local function nearestPalette(rgb)
+    local r, g, b = clamp7(rgb[1]), clamp7(rgb[2]), clamp7(rgb[3]);
+    local key = r .. "," .. g .. "," .. b;
+    local cached = paletteCache[key];
+    if cached ~= nil then
+        return cached;
     end
-    return offColour;
+    local best, bestDistance = 0, r * r + g * g + b * b;
+    for index, c in ipairs(palette) do
+        local dr, dg, db = r - c[1], g - c[2], b - c[3];
+        local distance = 2 * dr * dr + 4 * dg * dg + db * db;  -- Gruen zaehlt fuers Auge am meisten
+        if distance < bestDistance then
+            best, bestDistance = index, distance;
+        end
+    end
+    paletteCache[key] = best;
+    return best;
 end
 
--- Helligkeit fuer "spielt": Dreieck zwischen 25 % und 100 % ueber pulseTicks
+-- Blinken zwischen zwei Farben und Pulsieren macht das Launchpad selbst (kein Neuzeichnen)
+local function blink(onColour, offColour)
+    return { flash = { nearestPalette(onColour), nearestPalette(offColour) } };
+end
+
 local function pulse(rgb)
-    pulsing = true;
-    local phase = ticks % pulseTicks;
-    local half = pulseTicks // 2;
-    local level = 0.25 + 0.75 * (1 - math.abs(phase - half) / half);
-    return { rgb[1] * level, rgb[2] * level, rgb[3] * level };
+    return { pulse = nearestPalette(rgb) };
 end
 
 -- Zeichnen -------------------------------------------------------------------------------------
@@ -365,27 +431,49 @@ local function drumPadColour(pad)
     return mpcColourToRgb(argb, 1);
 end
 
+-- Einzelne Teile zeichnen (fuer Listener: nur das, was sich geaendert hat)
+local function paintClip(column, row)
+    if row < clipRows then
+        setLed(cellToLed(column, row), clipColour(aperture.clipProperties[column][row]));
+    end
+end
+
+local function paintScene(row)
+    if row < clipRows then
+        setLed(sceneCCs[row + 1], sceneColour(aperture.sceneProperties[row]));
+    else
+        setLed(sceneCCs[row + 1], colourOff);
+    end
+end
+
+local function paintMute(column)
+    setLed(cellToLed(column, muteRow), muteColour(trackAt(column)));
+end
+
+-- MPC-Pad 1-16 im Pad-Mute-Modus
+local function paintDrumPad(pad)
+    if not drumMode then
+        return;
+    end
+    local index = pad - 1;
+    local row = index < 8 and padUpperRow or padLowerRow;
+    setLed(cellToLed(index % 8, row), drumPadColour(pad));
+end
+
 local function paintAll()
-    pulsing = false;
     for column = 0, gridSize - 1 do
         for row = 0, clipRows - 1 do
-            setLed(cellToLed(column, row), clipColour(aperture.clipProperties[column][row]));
+            paintClip(column, row);
         end
-        if drumMode then
-            setLed(cellToLed(column, padUpperRow), drumPadColour(1 + column));
-            setLed(cellToLed(column, padLowerRow), drumPadColour(9 + column));
-        end
-        setLed(cellToLed(column, muteRow), muteColour(trackAt(column)));
+        paintMute(column);
+    end
+    for pad = 1, 16 do
+        paintDrumPad(pad);
     end
     for row = 0, #sceneCCs - 1 do
-        if row < clipRows then
-            setLed(sceneCCs[row + 1], sceneColour(aperture.sceneProperties[row]));
-        else
-            setLed(sceneCCs[row + 1], colourOff);
-        end
+        paintScene(row);
     end
     paintTop();
-    flushLeds();
 end
 
 local function turnLightsOff()
@@ -406,14 +494,18 @@ local function turnLightsOff()
 end
 
 -- Listener -------------------------------------------------------------------------------------
--- Listener setzen nur ein Flag; gezeichnet wird im Timer. So bleibt jeder Callback kurz.
+-- Listener merken sich nur, welcher Teil neu zu zeichnen ist, und wecken den Timer; gezeichnet
+-- wird dort, gesammelt. So bleibt jeder Callback kurz, und nur Geaendertes wird gelesen.
 
-local function markDirty()
-    dirty = true;
-end
-
-local function listenTo(property, list)
-    property:listen(markDirty, deviceName);
+local function listenTo(property, list, key, painter)
+    if key == nil then
+        property:listen(requestRepaint, deviceName);
+    else
+        property:listen(function()
+            pendingParts[key] = painter;
+            wake();
+        end, deviceName);
+    end
     list[#list + 1] = property;
 end
 
@@ -425,6 +517,7 @@ end
 
 local function markRebind()
     needsRebind = true;
+    wake();
 end
 
 -- Mute und Farbe der Spuren unter den 8 Spalten
@@ -434,11 +527,12 @@ local function refreshTrackBindings()
     for column = 0, gridSize - 1 do
         local track = trackAt(column);
         if track ~= nil then
-            listenTo(track.Mute, trackListened);
-            listenTo(track.Colour, trackListened);
+            local painter = function() paintMute(column); end;
+            listenTo(track.Mute, trackListened, "mute" .. column, painter);
+            listenTo(track.Colour, trackListened, "mute" .. column, painter);
         end
     end
-    dirty = true;
+    requestRepaint();
 end
 
 local function refreshGridBindings()
@@ -447,40 +541,43 @@ local function refreshGridBindings()
     for column = 0, gridSize - 1 do
         for row = 0, clipRows - 1 do
             local clip = aperture.clipProperties[column][row];
-            listenTo(clip.State, gridListened);
-            listenTo(clip.Colour, gridListened);
-            listenTo(clip.Selected, gridListened);
+            local key = "clip" .. column .. "," .. row;
+            local painter = function() paintClip(column, row); end;
+            listenTo(clip.State, gridListened, key, painter);
+            listenTo(clip.Colour, gridListened, key, painter);
+            listenTo(clip.Selected, gridListened, key, painter);
         end
     end
     for row = 0, clipRows - 1 do
-        listenTo(aperture.sceneProperties[row].State, gridListened);
-        listenTo(aperture.sceneProperties[row].Colour, gridListened);
+        local painter = function() paintScene(row); end;
+        listenTo(aperture.sceneProperties[row].State, gridListened, "scene" .. row, painter);
+        listenTo(aperture.sceneProperties[row].Colour, gridListened, "scene" .. row, painter);
     end
-    listenTo(aperture.CanMoveUp, gridListened);
-    listenTo(aperture.CanMoveDown, gridListened);
-    listenTo(aperture.CanMoveLeft, gridListened);
-    listenTo(aperture.CanMoveRight, gridListened);
+    listenTo(aperture.CanMoveUp, gridListened, "top", paintTop);
+    listenTo(aperture.CanMoveDown, gridListened, "top", paintTop);
+    listenTo(aperture.CanMoveLeft, gridListened, "top", paintTop);
+    listenTo(aperture.CanMoveRight, gridListened, "top", paintTop);
     -- Spalten zeigen andere Spuren oder Spuren kommen/gehen: Spur-Listener neu binden
     aperture.OriginX:listen(markRebind, deviceName);
     gridListened[#gridListened + 1] = aperture.OriginX;
     mpc.tracks.normalTracks.Count:listen(markRebind, deviceName);
     gridListened[#gridListened + 1] = mpc.tracks.normalTracks.Count;
     refreshTrackBindings();
-    dirty = true;  -- Listener feuern nicht beim Registrieren: Zustand neu lesen
+    requestRepaint();  -- Listener feuern nicht beim Registrieren: Zustand neu lesen
 end
 
 local function refreshTransportBindings()
     stopListeningAll(transportListened);
     transportListened = {};
-    listenTo(mpc.sequencer.Playing, transportListened);
-    listenTo(mpc.sequencer.RecordState, transportListened);
-    listenTo(mpc.engineMode.CurrentMode, transportListened);  -- LED der ARR-Taste
-    dirty = true;
+    listenTo(mpc.sequencer.Playing, transportListened, "top", paintTop);
+    listenTo(mpc.sequencer.RecordState, transportListened, "top", paintTop);
+    listenTo(mpc.engineMode.CurrentMode, transportListened, "top", paintTop);  -- LED der ARR-Taste
+    requestRepaint();
 end
 
 local function onDrumFocusChanged()
     drumFocusChanged = true;
-    dirty = true;
+    requestRepaint();
 end
 
 -- Pad-Mute-Modus: Pad-Farben und Spurtyp der fokussierten Spur beobachten (keine Abfrage im Timer)
@@ -491,11 +588,12 @@ local function refreshDrumBindings()
         return;
     end
     for index = 0, 15 do
-        listenTo(mpc.controlSurface.pads[index].Colour, padListened);
+        listenTo(mpc.controlSurface.pads[index].Colour, padListened, "pad" .. index,
+            function() paintDrumPad(index + 1); end);
     end
     mpc.tracks.currentTrack.Type:listen(onDrumFocusChanged, deviceName);
     padListened[#padListened + 1] = mpc.tracks.currentTrack.Type;
-    dirty = true;
+    requestRepaint();
 end
 
 local function releaseDrumPads()
@@ -613,7 +711,7 @@ local function arrangeChanged(pressed)
             toggleClipView();
         end
     end
-    dirty = true;
+    requestRepaint();
 end
 
 local function toggleMute(column)
@@ -691,7 +789,7 @@ local function toggleDrumMode()
         end
         mpc.ui.ShowTUIFeedback(displayTitle, "Clip matrix 8x7");
     end
-    dirty = true;
+    requestRepaint();
 end
 
 local function stopPressed()
@@ -725,7 +823,7 @@ local function shiftChanged(pressed)
         end
         shiftHeld = false;
     end
-    dirty = true;
+    requestRepaint();
 end
 
 -- SHIFT + Szene: spielende Clips als neue Szene an der Stelle der gedrueckten Szene einfuegen
@@ -778,7 +876,7 @@ end
 ---------------------------- Called from MPC ---------------------------
 
 function launchpadMiniClips.HandleMIDINoteOn(channel, note, velocity)
-    if channel ~= controlChannel then
+    if channel ~= controlChannel or not ready then
         return;
     end
     local column, row = noteToCell(note);
@@ -812,7 +910,7 @@ function launchpadMiniClips.HandleMIDINoteOn(channel, note, velocity)
         -- Start erst beim Loslassen; wer haelt, waehlt nur aus (siehe HandleTimer)
         heldPads[note] = { column = column, row = row, since = ticks, selected = false };
     end
-    dirty = true;
+    requestRepaint();
 end
 
 function launchpadMiniClips.HandleMIDINoteOff(channel, note, velocity)
@@ -834,11 +932,11 @@ function launchpadMiniClips.HandleMIDINoteOff(channel, note, velocity)
     else
         launchClip(held.column, held.row);
     end
-    dirty = true;
+    requestRepaint();
 end
 
 function launchpadMiniClips.HandleMIDICC(channel, cc, value)
-    if channel ~= controlChannel then
+    if channel ~= controlChannel or not ready then
         return;
     end
     if cc == ccShift then
@@ -855,23 +953,52 @@ function launchpadMiniClips.HandleMIDICC(channel, cc, value)
     local action = ccActions[cc];
     if action ~= nil then
         action();
-        dirty = true;
+        requestRepaint();
     end
 end
 
 function launchpadMiniClips.HandleMIDISysex(sysexChars)
 end
 
+-- Einrichtung, settleMs nach OnLoad: beim MPC-Start kann das Script laden, bevor alle Ports offen
+-- sind und das Projekt fertig ist; die ersten Nachrichten nach dem Oeffnen eines USB-Ports koennen
+-- verloren gehen (beim APC-mini-Script auf einer MPC One beobachtet).
+local function setUp()
+    ready = true;
+
+    -- Launchpad in den Programmer-Modus, eigene Tastenbeleuchtung aus
+    sendDeviceCommand(cmdMode, 1);
+    sendDeviceCommand(cmdFeedback, 0, 1);
+
+    -- Eigenes 8x7-Fenster auf die Clip-Matrix, immer auf den normalen Spuren
+    -- (die Mute-Zeile adressiert mpc.tracks.normalTracks)
+    aperture.SetFollowsTUI(false);
+    aperture.SetFollowsTUIActiveMatrix(false);
+    aperture.ActiveMatrix.value = "Normal";
+    aperture.SetColumns(gridSize);
+    aperture.SetRows(clipRows);
+    aperture.SetLabel("LP MINI");
+    skipArrangementRow();
+    aperture.Show();
+
+    refreshTransportBindings();
+    refreshGridBindings();
+
+    print(deviceName .. ": loaded revision " .. scriptRevision);
+    mpc.ui.ShowTUIFeedback(displayTitle, scriptRevision);
+end
+
+local function busy()
+    return dirty or needsRebind or drumFocusChanged or next(pendingParts) ~= nil or next(heldPads) ~= nil;
+end
+
 function launchpadMiniClips.HandleTimer()
+    if not ready then
+        setUp();
+        timerRunning = true;
+        launchpadMiniClips.timer.Start(timerIntervalMs);  -- ab jetzt der normale Takt
+    end
     ticks = ticks + 1;
-    if ticks % blinkTicks == 0 then
-        blinkOn = not blinkOn;
-        dirty = true;
-    end
-    if ticks % refreshTicks == 0 then
-        ledCache = {};  -- alles neu senden, falls das Launchpad zwischendurch zurueckgesetzt wurde
-        dirty = true;
-    end
     for _, held in pairs(heldPads) do
         if not held.selected and ticks - held.since >= holdTicks then
             held.selected = true;
@@ -892,52 +1019,41 @@ function launchpadMiniClips.HandleTimer()
         needsRebind = false;
         refreshTrackBindings();
     end
-    if pulsing then
-        dirty = true;
-    end
     if dirty then
         dirty = false;
+        pendingParts = {};
         paintAll();
+    else
+        local parts = pendingParts;
+        pendingParts = {};
+        for _, painter in pairs(parts) do
+            painter();
+        end
+    end
+    flushLeds();
+    if not busy() and next(heldPads) == nil then
+        timerRunning = false;
+        launchpadMiniClips.timer.Stop();   -- nichts zu tun: der naechste Listener weckt ihn wieder
     end
 end
 
 function launchpadMiniClips.OnLoad()
     resetState();
-
-    -- Launchpad in den Programmer-Modus, eigene Tastenbeleuchtung aus
-    sendDeviceCommand(cmdMode, 1);
-    sendDeviceCommand(cmdFeedback, 0, 1);
-
-    -- Eigenes 8x7-Fenster auf die Clip-Matrix, immer auf den normalen Spuren
-    -- (die Mute-Zeile adressiert mpc.tracks.normalTracks)
-    aperture.SetFollowsTUI(false);
-    aperture.SetFollowsTUIActiveMatrix(false);
-    aperture.ActiveMatrix.value = "Normal";
-    aperture.SetColumns(gridSize);
-    aperture.SetRows(clipRows);
-    aperture.SetLabel("LP MINI");
-    skipArrangementRow();
-    aperture.Show();
-
     forEachGridNote(function(note)
         launchpadMiniClips.mappings.script.AddNoteToScript(controlChannel, note);
     end);
     forEachControlCC(function(cc)
         launchpadMiniClips.mappings.script.AddCCToScript(controlChannel, cc);
     end);
-
-    refreshTransportBindings();
-    refreshGridBindings();
-    paintAll();
-    launchpadMiniClips.timer.Start(timerIntervalMs);
-
-    print(deviceName .. ": loaded revision " .. scriptRevision);
-    mpc.ui.ShowTUIFeedback(displayTitle, scriptRevision);
+    -- Der Rest folgt im ersten Timer-Aufruf (setUp)
+    timerRunning = true;
+    launchpadMiniClips.timer.Start(settleMs);
 end
 
 function launchpadMiniClips.OnUnload()
     -- Umkehrung von OnLoad
     launchpadMiniClips.timer.Stop();
+    timerRunning = false;
     releaseDrumPads();
     stopListeningAll(padListened);
     padListened = {};
@@ -953,6 +1069,9 @@ function launchpadMiniClips.OnUnload()
         launchpadMiniClips.mappings.script.RemoveCCToScript(controlChannel, cc);
     end);
 
+    if not ready then
+        return;                        -- noch nicht eingerichtet: Launchpad nie umgeschaltet
+    end
     aperture.Hide();
 
     -- Licht aus, Launchpad zurueck in den Live-Modus (Custom-Layout 1)

@@ -78,6 +78,10 @@ mutes** of the focused drum track. SHIFT + DRUMS again returns to the normal 8×
   to start.
 - **Arrows:** lit only if the window can move in that direction; orange while SHIFT is held.
 - **PLAY** green = running · **REC** red = recording, blinking = armed.
+
+Pulsing and blinking are done by the Launchpad itself, so the MPC does no work for them. That
+only works with the Launchpad's built-in palette: a playing clip pulses in the nearest palette
+colour, which can differ slightly from its MPC colour.
 - **SHIFT:** dim orange, bright orange while held.
 - **STOP (Drums):** purple while pad mute mode is on.
 - **USER/ARR:** dim cyan; bright while the clip or arrange view is open.
